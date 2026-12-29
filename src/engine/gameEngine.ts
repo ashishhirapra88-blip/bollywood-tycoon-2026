@@ -726,14 +726,14 @@ export function placeDistributionBid(state: GameState, bidId: string, bidAmount:
         id: uid('nw'),
         week: state.currentWeek,
         dateLabel: getWeekDateLabel(state.currentWeek),
-        category: won ? 'Player' : 'Box Office',
+        category: (won ? 'Player' : 'Box Office') as NewsItem['category'],
         headline: won
           ? `${state.studio.name} wins global distribution rights for ${item.title}!`
           : `${item.studioName} rejects bid for ${item.title}, awards rights to rival distributor`,
         body: won
           ? `Minimum guarantee of ${formatMoney(bidAmount)} secured. Will collect ${item.feePercent}% fee when it hits theaters in ${Math.max(1, item.releaseWeek - state.currentWeek)} wks.`
           : `Higher producing skill, more cinema screens, or a stronger MG bid improves win odds.`,
-        impact: won ? 'positive' : 'negative',
+        impact: (won ? 'positive' : 'negative') as NewsItem['impact'],
       },
       ...state.news,
     ].slice(0, 60),
