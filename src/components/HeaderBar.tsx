@@ -13,6 +13,8 @@ import {
   Play,
   RotateCcw,
   Share2,
+  TrendingUp,
+  Tv,
   User,
 } from 'lucide-react';
 import type { GameState, TabId } from '../types';
@@ -39,10 +41,12 @@ const TABS: Array<{
 }> = [
   { id: 'profile', label: 'Profile & Skills', shortLabel: 'Profile', icon: User },
   { id: 'production', label: 'Movie Production', shortLabel: 'Movies', icon: Film },
-  { id: 'studio', label: 'My Studio & Departments', shortLabel: 'Studio', icon: Building2 },
-  { id: 'distribution', label: 'Cinema Chains & Distribution', shortLabel: 'Chains', icon: Globe },
+  { id: 'studio', label: 'My Studio', shortLabel: 'Studio', icon: Building2 },
+  { id: 'distribution', label: 'Chains & Dist', shortLabel: 'Chains', icon: Globe },
   { id: 'social', label: 'Social Media', shortLabel: 'Social', icon: Share2 },
-  { id: 'boxoffice', label: 'Global Box Office & Rivals', shortLabel: 'Box Office', icon: Award },
+  { id: 'boxoffice', label: 'Box Office & Rivals', shortLabel: 'Box Off.', icon: Award },
+  { id: 'stocks', label: 'Stock Market & Wealth', shortLabel: 'Stocks', icon: TrendingUp },
+  { id: 'ott', label: 'OTT Streaming', shortLabel: 'OTT App', icon: Tv },
 ];
 
 export const HeaderBar: React.FC<HeaderBarProps> = ({
@@ -120,7 +124,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 <span className="hidden sm:inline">·</span>
                 <span className="hidden sm:inline">{screens.toLocaleString()} Screens</span>
                 <span className="hidden md:inline">·</span>
-                <span className="hidden md:inline">{activeFilms} Active Slate</span>
+                <span className="hidden md:inline">{activeFilms} Active</span>
               </div>
             </div>
           </div>
@@ -136,9 +140,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               </div>
               <div className="h-6 w-px bg-[#282D36]" />
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-[#8D95A5]">Clout</div>
-                <div className="font-mono text-xs font-semibold tabular-nums text-[#F2EFE9] sm:text-sm">
-                  {state.character.skills.socialMedia}/100
+                <div className="text-[10px] uppercase tracking-wider text-[#8D95A5]">Rank</div>
+                <div className="font-mono text-xs font-semibold tabular-nums text-[#D4A853] sm:text-sm">
+                  #{state.prevWealthRank ?? '-'}
                 </div>
               </div>
             </div>
@@ -198,7 +202,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => onTabChange(tab.id)}
-                  className={`flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'border-[#D4A853] text-[#F2EFE9]'
                       : 'border-transparent text-[#8D95A5] hover:text-[#F2EFE9]'
@@ -213,9 +217,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </nav>
       </header>
 
-      {/* Mobile Native Bottom Navigation Bar (Android / Phone thumb UX) */}
+      {/* Mobile Native Horizontally Scrollable Bottom Navigation Bar */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#282D36] bg-[#0B0C0E]/95 backdrop-blur-md safe-bottom sm:hidden">
-        <div className="grid grid-cols-6">
+        <div className="flex overflow-x-auto no-scrollbar">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -223,7 +227,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
+                className={`flex min-w-[66px] flex-1 shrink-0 flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
                   active ? 'text-[#D4A853]' : 'text-[#8D95A5]'
                 }`}
               >

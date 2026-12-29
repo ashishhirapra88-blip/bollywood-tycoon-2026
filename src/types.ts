@@ -4,7 +4,9 @@ export type TabId =
   | 'studio'
   | 'distribution'
   | 'social'
-  | 'boxoffice';
+  | 'boxoffice'
+  | 'stocks'
+  | 'ott';
 
 export type RoleId = 'actor' | 'director' | 'producer' | 'studio_head' | 'distributor';
 
@@ -378,6 +380,117 @@ export interface WeeklyFinancialEntry {
   cashEnd: number;
 }
 
+export interface StockListing {
+  id: string;
+  ticker: string;
+  name: string;
+  studioId: string; // matches RivalStudio.id or 'netflix'
+  category: 'Bollywood' | 'Hollywood' | 'Streaming';
+  price: number;
+  prevPrice: number;
+  priceHistory: number[];
+  totalShares: number;
+  ownedShares: number;
+  avgCost: number;
+  lastMoveReason: string;
+  dividendYield: number; // annual % e.g. 0.018
+}
+
+export interface StudioIPOState {
+  isPublic: boolean;
+  ticker: string;
+  ipoWeek: number;
+  totalShares: number;
+  playerOwnedShares: number;
+  publicFloatPct: number; // 10..49
+  sharePrice: number;
+  prevSharePrice: number;
+  marketCap: number;
+  priceHistory: number[];
+  cashRaised: number;
+  lastMoveReason: string;
+}
+
+export interface StockMarketState {
+  listings: StockListing[];
+  studioIpo: StudioIPOState;
+  realizedProfit: number;
+  dividendsEarned: number;
+}
+
+export interface BillionaireMogul {
+  id: string;
+  name: string;
+  title: string;
+  category: 'Indian Billionaire' | 'Bollywood Boss' | 'Global Mogul';
+  netWorth: number;
+  weeklyGrowthBase: number; // % weekly drift e.g. 0.004
+}
+
+export interface WealthBreakdown {
+  cash: number;
+  studioEquity: number;
+  rivalStocks: number;
+  cinemaValuation: number;
+  total: number;
+}
+
+export interface OTTRivalPlatform {
+  id: string;
+  name: string;
+  subscribers: number;
+  monthlyPrice: number;
+  contentScore: number; // 0..100
+  marketShare: number; // %
+  mrr: number;
+  origin: 'Global' | 'India';
+}
+
+export interface OTTRightsBid {
+  id: string;
+  title: string;
+  studioName: string;
+  origin: 'Bollywood' | 'Hollywood';
+  genre: GenreId;
+  qualityScore: number;
+  askingPrice: number;
+  rivalBidder: string;
+  rivalBidAmount: number;
+  estSubscriberGain: number;
+  expiresWeek: number;
+  status: 'open' | 'won' | 'lost';
+}
+
+export interface OTTLibraryItem {
+  id: string;
+  title: string;
+  origin: 'Bollywood' | 'Hollywood' | 'Original';
+  genre: GenreId;
+  qualityScore: number;
+  acquiredWeek: number;
+  costPaid: number;
+  streamsMillions: number;
+}
+
+export interface OTTStreamingState {
+  launched: boolean;
+  name: string;
+  tagline: string;
+  monthlyPrice: number; // USD ($2.99 .. $19.99)
+  serverLevel: number; // 1..10
+  uiLevel: number; // 1..10
+  subscribers: number;
+  prevSubscribers: number;
+  subHistory: number[];
+  contentScore: number; // 0..100
+  mrr: number;
+  lifetimeRevenue: number;
+  churnRate: number; // % monthly
+  library: OTTLibraryItem[];
+  rightsBids: OTTRightsBid[];
+  rivals: OTTRivalPlatform[];
+}
+
 export interface GameState {
   version: number;
   initialized: boolean;
@@ -410,4 +523,9 @@ export interface GameState {
   unlockedAchievements?: string[];
   revenueBreakdown?: RevenueBreakdown;
   sequelDraftId?: string | null;
+  stockMarket?: StockMarketState;
+  billionaires?: BillionaireMogul[];
+  prevWealthRank?: number;
+  overtakenNotice?: string | null;
+  ott?: OTTStreamingState;
 }

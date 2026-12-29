@@ -40,6 +40,7 @@ import type {
   SkillId,
   UpcomingRivalRelease,
 } from '../types';
+import { ensureExpansionState, stepExpansionWeekly } from './expansionEngine';
 
 export const SAVE_STORAGE_KEY = 'marquee_empire_tycoon_v1';
 
@@ -457,13 +458,13 @@ export function createInitialGameState(): GameState {
 export function loadGameState(): GameState {
   try {
     const raw = localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) return createInitialGameState();
+    if (!raw) return ensureExpansionState(createInitialGameState());
     const parsed = JSON.parse(raw) as GameState;
     if (!parsed || typeof parsed.balance !== 'number' || !parsed.character) {
-      return createInitialGameState();
+      return ensureExpansionState(createInitialGameState());
     }
     const existingTitles = new Set(parsed.movies.map((m) => m.title.toLowerCase()));
-    return {
+    return ensureExpansionState({
       ...parsed,
       currencyMode: parsed.currencyMode ?? 'USD',
       genreTrends: parsed.genreTrends ?? generateGenreTrends(),
@@ -479,9 +480,9 @@ export function loadGameState(): GameState {
         distribution: 0,
       },
       sequelDraftId: null,
-    };
+    });
   } catch {
-    return createInitialGameState();
+    return ensureExpansionState(createInitialGameState());
   }
 }
 
@@ -1649,7 +1650,7 @@ function stepOneWeek(state: GameState): GameState {
       ? generateGenreTrends()
       : state.genreTrends ?? generateGenreTrends();
 
-  const nextState: GameState = {
+  const preExpansionState: GameState = {
     ...state,
     currentWeek: nextWeek,
     balance,
@@ -1697,7 +1698,55 @@ function stepOneWeek(state: GameState): GameState {
     },
   };
 
-  return evaluateAchievements(nextState);
+  // Run Stock Market, Studio IPO, OTT Streaming & Billionaire Wealth Ranking weekly tick!
+  const rivalMovesThisWeek = movies
+    .filter((m) => !m.isPlayerMovie && m.releaseWeek === nextWeek)
+    .map((m) => ({
+      studioId: m.studioId,
+      verdict: m.verdict ?? 'Average',
+      ww: m.worldwideGross,
+      title: m.title,
+    }));
+  const finishedPlayerThisWeek = movies.filter(
+    (m) => m.isPlayerMovie && m.stage === 'library' && m.releaseWeek + 7 === nextWeek
+  );
+  const playerHitsThisWeek = finishedPlayerThisWeek.filter(
+    (m) => m.verdict === 'Hit' || m.verdict === 'Super Hit' || m.verdict === 'Blockbuster' || m.verdict === 'All-Time Blockbuster'
+  ).length;
+  const playerFlopsThisWeek = finishedPlayerThisWeek.filter(
+    (m) => m.verdict === 'Flop' || m.verdict === 'Disaster'
+  ).length;
+
+  const exp = stepExpansionWeekly(preExpansionState, {
+    nextWeek,
+    dateLabel,
+    weeklyProfit: netCashDelta,
+    playerHitsThisWeek,
+    playerFlopsThisWeek,
+    rivalMovesThisWeek,
+  });
+
+  const extraCash = exp.ottWeeklyIn + exp.dividendIn;
+  const finalState: GameState = {
+    ...exp.state,
+    balance: exp.state.balance + extraCash,
+    news: [...exp.headlines, ...exp.state.news].slice(0, 60),
+    lastWeekSummary: exp.state.lastWeekSummary
+      ? {
+          ...exp.state.lastWeekSummary,
+          distributionIn: exp.state.lastWeekSummary.distributionIn + extraCash,
+          headlines: [...exp.headlines.map((h) => h.headline), ...exp.state.lastWeekSummary.headlines],
+        }
+      : undefined,
+    revenueBreakdown: exp.state.revenueBreakdown
+      ? {
+          ...exp.state.revenueBreakdown,
+          distribution: exp.state.revenueBreakdown.distribution + extraCash,
+        }
+      : undefined,
+  };
+
+  return evaluateAchievements(finalState);
 }
 
 export function toggleCurrencyMode(state: GameState): GameState {

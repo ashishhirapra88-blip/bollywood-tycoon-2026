@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, CheckCircle2, Download, Music, Upload, X } from 'lucide-react';
+import { Award, CheckCircle2, Crown, Download, Music, Upload, X } from 'lucide-react';
 import type { DepartmentId, GameState, RegionId, RoleId, SkillId, TabId } from './types';
 import { GENRES, RELEASE_STRATEGIES } from './data/industry';
 import type { CreateMovieInput } from './engine/gameEngine';
@@ -24,6 +24,16 @@ import {
   upgradeImaxRegion,
   upgradeSkillPoints,
 } from './engine/gameEngine';
+import {
+  bidOnOTTRights,
+  buybackStudioShares,
+  buyStock,
+  launchOTTApp,
+  launchStudioIPO,
+  sellStock,
+  setOTTMonthlyPrice,
+  upgradeOTTInfrastructure,
+} from './engine/expansionEngine';
 import { HeaderBar } from './components/HeaderBar';
 import { ProfileSkillsTab } from './components/ProfileSkillsTab';
 import { MovieProductionTab } from './components/MovieProductionTab';
@@ -31,6 +41,8 @@ import { StudioDepartmentsTab } from './components/StudioDepartmentsTab';
 import { DistributionTab } from './components/DistributionTab';
 import { SocialMediaTab } from './components/SocialMediaTab';
 import { BoxOfficeTab } from './components/BoxOfficeTab';
+import { StockMarketTab } from './components/StockMarketTab';
+import { OTTStreamingTab } from './components/OTTStreamingTab';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -109,7 +121,8 @@ export function App() {
       try {
         const parsed = JSON.parse(String(reader.result)) as GameState;
         if (parsed && typeof parsed.balance === 'number' && parsed.character) {
-          setState(parsed);
+          localStorage.setItem('marquee_empire_tycoon_v1', JSON.stringify(parsed));
+          setState(loadGameState());
         }
       } catch {
         alert('Invalid save file.');
@@ -138,6 +151,22 @@ export function App() {
       />
 
       <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+        {/* Billionaire Overtake Celebration Banner */}
+        {state.overtakenNotice && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#D4A853]/60 bg-[#D4A853]/15 px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-2 font-semibold text-[#F2EFE9]">
+              <Crown className="h-4 w-4 shrink-0 text-[#D4A853]" />
+              <span>{state.overtakenNotice}</span>
+            </div>
+            <button
+              onClick={() => setState((prev) => ({ ...prev, overtakenNotice: null }))}
+              className="text-[#D4A853] hover:text-[#F2EFE9]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Weekly Ledger Feedback Strip */}
         {showWeekBanner && state.lastWeekSummary && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4A853]/35 bg-[#121417] px-4 py-2.5 text-xs">
@@ -153,7 +182,7 @@ export function App() {
                 Music +{formatMoney(state.lastWeekSummary.musicIn, mode)}
               </span>
               <span className="text-[#36B37E]">
-                Dist/M&amp;A +{formatMoney(state.lastWeekSummary.distributionIn, mode)}
+                Dist/OTT/Div +{formatMoney(state.lastWeekSummary.distributionIn, mode)}
               </span>
               {state.lastWeekSummary.expensesOut > 0 && (
                 <span className="text-[#DC5353]">
@@ -244,6 +273,27 @@ export function App() {
             state={state}
             onInspectMovie={(id) => setInspectMovieId(id)}
             onAcquireRival={(rivalId) => setState((prev) => acquireRivalStudio(prev, rivalId))}
+          />
+        )}
+
+        {activeTab === 'stocks' && (
+          <StockMarketTab
+            state={state}
+            onBuyStock={(stockId, shares) => setState((prev) => buyStock(prev, stockId, shares))}
+            onSellStock={(stockId, shares) => setState((prev) => sellStock(prev, stockId, shares))}
+            onLaunchIPO={(pct, ticker) => setState((prev) => launchStudioIPO(prev, pct, ticker))}
+            onBuybackIPO={(pct) => setState((prev) => buybackStudioShares(prev, pct))}
+            onGoToStudio={() => setActiveTab('studio')}
+          />
+        )}
+
+        {activeTab === 'ott' && (
+          <OTTStreamingTab
+            state={state}
+            onLaunchOTT={(name, tag, price) => setState((prev) => launchOTTApp(prev, name, tag, price))}
+            onSetOTTPrice={(price) => setState((prev) => setOTTMonthlyPrice(prev, price))}
+            onUpgradeOTT={(kind) => setState((prev) => upgradeOTTInfrastructure(prev, kind))}
+            onBidOTTRights={(bidId, amount) => setState((prev) => bidOnOTTRights(prev, bidId, amount))}
           />
         )}
       </main>
@@ -360,7 +410,7 @@ export function App() {
                       </span>
                     </div>
                   </div>
-                  <svg viewBox="0 0 360 110" className="w-full h-28">
+                  <svg viewBox="0 0 360 110" className="h-28 w-full">
                     {pts.map((pt, i) => {
                       const barW = Math.min(28, 300 / Math.max(1, pts.length) - 8);
                       const gap = (340 - barW * pts.length) / (pts.length + 1);
