@@ -11,6 +11,7 @@ import {
   NEWS_2026_TEMPLATES,
   PR_CAMPAIGNS,
   RELEASE_STRATEGIES,
+  RIVAL_MOVIE_TITLES,
   RIVAL_SUBTITLES,
   ROLES,
   SOUNDTRACK_PEAKS,
@@ -322,28 +323,28 @@ export function createInitialGameState(): GameState {
       id: uid('nw'),
       week: 0,
       dateLabel: getWeekDateLabel(0),
-      category: 'Bollywood',
+      category: 'Bollywood' as const,
       headline: '2026 Cinema Boom: Global investor enters Mumbai & Hollywood with $100B war chest',
       body: 'Industry insiders buzz as a bold new multi-hyphenate mogul prepares to challenge Yash Raj, Dharma, Red Chillies, Disney & Warner Bros.',
-      impact: 'positive',
+      impact: 'positive' as const,
     },
     {
       id: uid('nw'),
       week: 0,
       dateLabel: getWeekDateLabel(0),
-      category: 'Box Office',
+      category: 'Box Office' as const,
       headline: 'Avatar: Ash & Sea and Warpath II ignite January 2026 global box office',
       body: 'IMAX & Pan-India premium formats lead record advance bookings from Mumbai to Dubai and Los Angeles.',
-      impact: 'neutral',
+      impact: 'neutral' as const,
     },
     {
       id: uid('nw'),
       week: 0,
       dateLabel: getWeekDateLabel(0),
-      category: 'Streaming',
+      category: 'Streaming' as const,
       headline: 'OTT bidding war lifts digital rights ceilings by 22% across Hindi, Tamil & Telugu slates',
       body: 'Chartbuster soundtracks and 8-week theatrical runs remain the strongest multipliers for streaming acquisitions.',
-      impact: 'positive',
+      impact: 'positive' as const,
     },
   ];
 
@@ -534,10 +535,10 @@ export function unlockOrUpgradeRole(state: GameState, roleId: RoleId): GameState
           id: uid('nw'),
           week: state.currentWeek,
           dateLabel: getWeekDateLabel(state.currentWeek),
-          category: 'Player',
+          category: 'Player' as const,
           headline: `${state.character.name} officially expands into ${roleDef.name} role`,
           body: `Trade circles applaud the multi-hyphenate move unlocking new studio perks and higher earnings.`,
-          impact: 'positive',
+          impact: 'positive' as const,
         },
         ...state.news,
       ].slice(0, 60),
@@ -617,10 +618,10 @@ export function acquireStudio(
         id: uid('nw'),
         week: state.currentWeek,
         dateLabel: getWeekDateLabel(state.currentWeek),
-        category: 'Player',
+        category: 'Player' as const,
         headline: `${studioName} launches in ${hqCity} with ${formatMoney(opt.price, state.currencyMode)} landmark investment`,
         body: `${state.character.name} officially takes the studio lot live—ready to rival legacy Bollywood & Hollywood giants.`,
-        impact: 'positive',
+        impact: 'positive' as const,
       },
       ...state.news,
     ].slice(0, 60),
@@ -976,12 +977,12 @@ export function launchMovieProduction(state: GameState, input: CreateMovieInput)
         id: uid('nw'),
         week: state.currentWeek,
         dateLabel: getWeekDateLabel(state.currentWeek),
-        category: 'Player',
+        category: 'Player' as const,
         headline: isSequel
           ? `SEQUEL GREENLIT: "${newMovie.title}" returns to theaters!`
           : `GREENLIT: "${newMovie.title}" announced with ${formatMoney(effectiveBudget, state.currencyMode)} budget`,
         body: `${newMovie.leadActorName} stars, directed by ${newMovie.directorName}. Strategy: ${strat.name} (${cert.label}). Targeting ${getWeekDateLabel(newMovie.releaseWeek)}.`,
-        impact: 'positive',
+        impact: 'positive' as const,
       },
       ...state.news,
     ].slice(0, 60),
@@ -1273,7 +1274,7 @@ function stepOneWeek(state: GameState): GameState {
       category: ww >= 500_000_000 ? 'Box Office' : rival.origin,
       headline: `${rival.name}'s "${u.title}" grosses ${formatMoney(ww, state.currencyMode)} worldwide`,
       body: `India Net: ${formatMoney(dom, state.currencyMode)} · Overseas: ${formatMoney(ov, state.currencyMode)} · Critics: ${critic}/100 (${rivMovie.verdict}).`,
-      impact: 'neutral',
+      impact: 'neutral' as const,
     });
   });
 
@@ -1308,10 +1309,10 @@ function stepOneWeek(state: GameState): GameState {
         id: uid('nw'),
         week: nextWeek,
         dateLabel,
-        category: 'Player',
+        category: 'Player' as const,
         headline: `Distribution payday: "${b.title}" earns you ${formatMoney(comm)} commission`,
         body: `Global run hit ${formatMoney(actualWW)} (${b.feePercent}% fee collected via your distribution arm).`,
-        impact: 'positive',
+        impact: 'positive' as const,
       });
       return {
         ...b,
@@ -1438,7 +1439,7 @@ function stepOneWeek(state: GameState): GameState {
         category: clashMovie ? 'Clash' : 'Box Office',
         headline: `OPENING BLAST: "${m.title}" opens to ${formatMoney(wkTotal, state.currencyMode)} worldwide!`,
         body: `India Net: ${formatMoney(wkDom, state.currencyMode)} · Overseas: ${formatMoney(wkOv, state.currencyMode)} · Social ${socialMult.toFixed(2)}×${extras.length ? ` · ${extras.join(' · ')}` : ''}`,
-        impact: 'positive',
+        impact: 'positive' as const,
       });
 
       return {
@@ -1508,7 +1509,7 @@ function stepOneWeek(state: GameState): GameState {
         id: uid('nw'),
         week: nextWeek,
         dateLabel,
-        category: 'Streaming',
+        category: 'Streaming' as const,
         headline: `"${m.title}" concludes run as ${verdict} (${formatMoney(totalWW)}) + ${formatMoney(ottAdd)} OTT deal`,
         body: `Total Profit: ${formatMoney(m.netProfit + playerTake + ottAdd)}. Secured global streaming licensing deal.`,
         impact: m.netProfit + playerTake + ottAdd >= 0 ? 'positive' : 'negative',
@@ -1585,10 +1586,10 @@ function stepOneWeek(state: GameState): GameState {
             id: uid('nw'),
             week: nextWeek,
             dateLabel,
-            category: 'Awards',
+            category: 'Awards' as const,
             headline: `AWARDS SWEEP: "${best.title}" wins ${newAwards.length} major trophy/trophies for ${awardYear}!`,
             body: newAwards.map((a) => `${a.body}: ${a.category}`).join(' · '),
-            impact: 'positive',
+            impact: 'positive' as const,
           });
         }
       }
@@ -1605,7 +1606,7 @@ function stepOneWeek(state: GameState): GameState {
       category: tpl.category,
       headline: tpl.headline,
       body: tpl.body,
-      impact: 'neutral',
+      impact: 'neutral' as const,
     });
   }
 
@@ -1732,10 +1733,10 @@ export function shiftMovieRelease(state: GameState, movieId: string, addWeeks: n
         id: uid('nw'),
         week: state.currentWeek,
         dateLabel: getWeekDateLabel(state.currentWeek),
-        category: 'Player',
+        category: 'Player' as const,
         headline: `"${movie.title}" shifts release date by +${addWeeks} wk(s) to ${getWeekDateLabel(movie.releaseWeek + addWeeks)}`,
         body: `Strategic date move to capture a cleaner window or festive holiday surge.`,
-        impact: 'neutral',
+        impact: 'neutral' as const,
       },
       ...state.news,
     ].slice(0, 60),
@@ -1766,10 +1767,10 @@ export function acquireRivalStudio(state: GameState, rivalId: string): GameState
         id: uid('nw'),
         week: state.currentWeek,
         dateLabel: getWeekDateLabel(state.currentWeek),
-        category: 'Player',
+        category: 'Player' as const,
         headline: `MEGA MERGER: ${state.studio.owned ? state.studio.name : state.character.name} acquires ${rival.name} for ${formatMoney(price, state.currencyMode)}!`,
         body: `Historic takeover absorbs ${rival.flagshipFranchise} IP and pays weekly subsidiary dividends.`,
-        impact: 'positive',
+        impact: 'positive' as const,
       },
       ...state.news,
     ].slice(0, 60),
@@ -1815,10 +1816,10 @@ export function evaluateAchievements(state: GameState): GameState {
       id: uid('nw'),
       week: state.currentWeek,
       dateLabel: getWeekDateLabel(state.currentWeek),
-      category: 'Awards',
+      category: 'Awards' as const,
       headline: `MILESTONE UNLOCKED: ${def.title} (+${def.rewardPrestige} Prestige)`,
       body: def.description,
-      impact: 'positive',
+      impact: 'positive' as const,
     };
   });
 
