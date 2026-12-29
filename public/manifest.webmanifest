@@ -1,0 +1,33 @@
+{
+  "name": "Bollywood Tycoon 2026",
+  "short_name": "Bollywood Tycoon",
+  "description": "Deep Bollywood & Global Film Industry Tycoon starting January 2026 with $100B treasury, $1/point skills, studio departments, cinema chains, distribution bidding, social media hype, and global box office leaderboards.",
+  "id": "com.bollywood.tycoon2026",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0C0E",
+  "theme_color": "#0B0C0E",
+  "categories": ["games", "entertainment", "simulation"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
