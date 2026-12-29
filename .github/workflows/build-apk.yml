@@ -1,0 +1,93 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Build Bollywood Tycoon 2026 Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Apply custom dark icon background and launcher icons
+        run: |
+          BG_XML="android/app/src/main/res/values/ic_launcher_background.xml"
+          if [ -f "$BG_XML" ]; then
+            sed -i 's/#FFFFFF/#0B0C0E/gi' "$BG_XML"
+          fi
+          if [ -f "resources/icon.png" ]; then
+            python3 - <<'PY' || echo "Skipping optional icon resize (Pillow unavailable)"
+          import os
+          from PIL import Image
+          src = Image.open("resources/icon.png").convert("RGB")
+          res = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, sz in sizes.items():
+              d = os.path.join(res, folder)
+              if os.path.isdir(d):
+                  src.resize((sz, sz), Image.Resampling.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
+                  src.resize((sz, sz), Image.Resampling.LANCZOS).save(os.path.join(d, "ic_launcher_round.png"))
+                  fg = Image.new("RGBA", (sz * 2, sz * 2), (0, 0, 0, 0))
+                  inner = src.resize((int(sz * 1.35), int(sz * 1.35)), Image.Resampling.LANCZOS).convert("RGBA")
+                  off = (sz * 2 - inner.width) // 2
+                  fg.paste(inner, (off, off))
+                  fg.save(os.path.join(d, "ic_launcher_foreground.png"))
+          print("Applied custom Bollywood Tycoon 2026 launcher icons.")
+          PY
+          fi
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload app-debug.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
