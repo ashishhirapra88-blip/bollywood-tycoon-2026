@@ -1,0 +1,15 @@
+{
+  "appId": "com.bollywood.tycoon2026",
+  "appName": "Bollywood Tycoon 2026",
+  "webDir": "dist",
+  "backgroundColor": "#0B0C0E",
+  "android": {
+    "backgroundColor": "#0B0C0E",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
