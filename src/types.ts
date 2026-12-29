@@ -290,6 +290,12 @@ export interface MovieRecord {
   yearReleased: number;
   soldToOtt?: boolean;
   pendingDecision?: MovieDecisionEvent;
+  certification?: CertificationId;
+  runtimeMins?: number;
+  franchiseName?: string;
+  franchisePart?: number;
+  soundtrackPeak?: string;
+  festiveLabel?: string;
 }
 
 export interface RivalStudio {
@@ -303,6 +309,7 @@ export interface RivalStudio {
   totalBoxOffice: number;
   filmsReleased: number;
   flagshipFranchise: string;
+  acquiredByPlayer?: boolean;
 }
 
 export interface NewsItem {
